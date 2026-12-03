@@ -38,13 +38,13 @@ logging.basicConfig(
 
 For a successful submission to the default endpoint with no retries, the log output at `INFO` level is:
 
-```text
+```shell title="Log Output Example"
 INFO index_now.submit.fallback: Submission accepted with HTTP status 200 on endpoint https://api.indexnow.org/indexnow
 ```
 
 At `DEBUG` level, the same submission includes request and endpoint details:
 
-```text
+```shell title="Debug Output Example"
 DEBUG index_now.submit.fallback: Trying endpoint 1 of 1: https://api.indexnow.org/indexnow
 DEBUG index_now.utility.http_client: Sending GET request (configured retries: 0)
 DEBUG index_now.utility.http_client: GET request completed with HTTP status 200

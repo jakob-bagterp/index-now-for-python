@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Callable, Sequence
 from http import HTTPStatus
 
@@ -7,6 +8,8 @@ from requests.exceptions import ConnectionError, Timeout
 
 from ..constant.status_code import SUCCESS_STATUS_CODES_COLLECTION, SUCCESS_STATUS_CODES_COLLECTION_DICTIONARY
 from ..model.endpoint import SearchEngineEndpoint
+
+logger = logging.getLogger(__name__)
 
 FALLBACK_STATUS_CODES = frozenset({HTTPStatus.FORBIDDEN, HTTPStatus.TOO_MANY_REQUESTS})
 
@@ -60,9 +63,11 @@ def submit_with_fallback(
     last_response: Response | None = None
     for index, current_endpoint in enumerate(endpoints):
         is_last_endpoint = index == len(endpoints) - 1
+        logger.debug("Trying endpoint %d of %d: %s", index + 1, len(endpoints), current_endpoint)
         try:
             response = send(current_endpoint)
         except (ConnectionError, Timeout) as error:
+            logger.warning("Endpoint %s failed with %s", current_endpoint, type(error).__name__)
             if not has_fallback:
                 raise
             print(
@@ -73,11 +78,15 @@ def submit_with_fallback(
                 raise
         else:
             if response.status_code in SUCCESS_STATUS_CODES_COLLECTION:
+                logger.info(
+                    "Submission accepted with HTTP status %d on endpoint %s", response.status_code, current_endpoint
+                )
                 print(f"{Color.GREEN}{success_message}{Color.OFF} {current_endpoint}")
                 print(
                     f"Status code: {Color.GREEN}{response.status_code} {SUCCESS_STATUS_CODES_COLLECTION_DICTIONARY[response.status_code]}{Color.OFF}"
                 )
                 return response.status_code
+            logger.warning("Endpoint %s returned HTTP status %d", current_endpoint, response.status_code)
             print(f"{Color.YELLOW}{failure_message}{Color.OFF} {current_endpoint}")
             print(f"Status code: {Color.RED}{response.status_code}{Color.OFF}")
             print(f"Response: {response.text}")
@@ -85,6 +94,9 @@ def submit_with_fallback(
                 return response.status_code
             last_response = response
         if not is_last_endpoint:
+            logger.info(
+                "Moving submission to endpoint %s after endpoint %s failed", endpoints[index + 1], current_endpoint
+            )
             print(f"Falling back to the next IndexNow API endpoint: {endpoints[index + 1]}")
 
     # Unreachable, as the last connection error is re-raised above if no endpoint responded:

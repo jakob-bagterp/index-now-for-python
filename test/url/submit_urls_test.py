@@ -30,7 +30,7 @@ def test_submit_urls_to_various_search_engines(
         index_now_for_python_sitemap_urls[:NUMBER_OF_URLS_IN_LIVE_SUBMISSIONS],
         endpoint=endpoint,
     )
-    assert status_code in [200, 202]
+    assert status_code in {200, 202}
     terminal_output, _ = capfd.readouterr()
     assert f"URL(s) were submitted successfully to this IndexNow API endpoint:{Color.OFF} {endpoint}" in terminal_output
     assert (

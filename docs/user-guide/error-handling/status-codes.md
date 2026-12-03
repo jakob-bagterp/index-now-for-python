@@ -26,7 +26,7 @@ authentication = IndexNowAuthentication(
 status_code = submit_url_to_index_now(authentication,
     "https://example.com/page1")
 
-if status_code in [200, 202]:
+if status_code in {200, 202}:
     print("URL was submitted successfully to IndexNow.")
     print("Continuing with the rest of the URLs...")
 

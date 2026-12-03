@@ -10,6 +10,7 @@ from _mock_data.website import (
     IndexNowWebsiteData,
 )
 from colorist import Color
+from requests.exceptions import ConnectionError, Timeout
 
 from index_now import SearchEngineEndpoint, SitemapFilter, submit_sitemap_to_index_now
 
@@ -27,7 +28,7 @@ def test_submit_sitemap_to_index_now(website_data: IndexNowWebsiteData, capfd: o
         filter=LIVE_SUBMISSION_SITEMAP_FILTER,
         endpoint=endpoint,
     )
-    assert status_code in [200, 202]
+    assert status_code in {200, 202}
     terminal_output, _ = capfd.readouterr()
     assert f"URL(s) were submitted successfully to this IndexNow API endpoint:{Color.OFF} {endpoint}" in terminal_output
     assert (
@@ -42,13 +43,17 @@ def test_submit_sitemap_to_various_search_engines(endpoint: SearchEngineEndpoint
         pytest.skip(f"Endpoint is temporarily skipped: {endpoint}")
     if not is_endpoint_up(endpoint):
         pytest.skip(f"Endpoint is not up: {endpoint}")  # pragma: no cover
-    status_code = submit_sitemap_to_index_now(
-        INDEX_NOW_FOR_PYTHON.authentication,
-        INDEX_NOW_FOR_PYTHON.sitemap_location,
-        filter=LIVE_SUBMISSION_SITEMAP_FILTER,
-        endpoint=endpoint,
-    )
-    assert status_code in [200, 202]
+    try:
+        status_code = submit_sitemap_to_index_now(
+            INDEX_NOW_FOR_PYTHON.authentication,
+            INDEX_NOW_FOR_PYTHON.sitemap_location,
+            filter=LIVE_SUBMISSION_SITEMAP_FILTER,
+            endpoint=endpoint,
+            retries=1,
+        )
+    except (ConnectionError, Timeout) as error:
+        pytest.skip(f"Connection to {endpoint} failed during live submission: {type(error).__name__}")
+    assert status_code in {200, 202}
     terminal_output, _ = capfd.readouterr()
     assert f"URL(s) were submitted successfully to this IndexNow API endpoint:{Color.OFF} {endpoint}" in terminal_output
     assert (

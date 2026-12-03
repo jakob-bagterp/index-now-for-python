@@ -10,34 +10,10 @@ tags:
 # Logging
 In addition to existing success and failure messages in the terminal, IndexNow for Python can log HTTP request results and endpoint fallbacks to your application's logging system. Configure Python's standard `logging` module to choose which messages to display and where they go. These logs can help with debugging and monitoring submissions.
 
-## Basic Configuration
-To see informational messages and warnings, configure logging in your application before calling a submission method:
+## Configuration
+To see informational messages and warnings from this package only, attach a handler to the `index_now` logger before calling a submission method:
 
 ```python linenums="1"
-import logging
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(levelname)s %(name)s: %(message)s",
-)
-```
-
-Use `logging.DEBUG` to include details about each request and endpoint attempt:
-
-```python linenums="3" hl_lines="2"
-logging.basicConfig(
-    level=logging.DEBUG,
-    format="%(levelname)s %(name)s: %(message)s",
-)
-```
-
-!!! info "Logging Suppressed by Default"
-    If your application has not configured logging, the package suppresses its log output by default. When you configure a logging handler, package messages propagate to it.
-
-## Advanced Configuration
-If you want to configure only this package, set the `index_now` logger's level and attach a handler. The logger level controls which messages pass through. The handler controls where they go and how they are formatted:
-
-```python linenums="1" hl_lines="3 6 8-9"
 import logging
 
 logger = logging.getLogger("index_now")
@@ -49,7 +25,30 @@ logger.addHandler(handler)
 logger.propagate = False
 ```
 
-Setting `propagate` to `False` prevents these messages from also reaching handlers on the root logger.
+How it works:
+
+* The `setLevel` controls which messages pass through.
+* The `handler` controls where they go and how they are formatted.
+* The `propagate` setting prevents these messages from also reaching handlers on the root logger.
+
+These examples configure only the `index_now` logger. Logs from other libraries, for example `urllib3` or other packages, follow your application's logging configuration.
+
+!!! info "Logging Suppressed by Default"
+    If your application has not configured logging, the package suppresses its log output by default. The handler above receives only `index_now` records.
+
+### Controling Log Level
+Set the logger to `logging.DEBUG` to include details about each request and endpoint attempt:
+
+```python linenums="4"
+logger.setLevel(logging.DEBUG)
+```
+
+### Sending Logs to a File
+To send package logs to a file instead, replace the `StreamHandler` with a `FileHandler` instead:
+
+```python linenums="6"
+handler = logging.FileHandler("index-now.log")
+```
 
 ## Example Log Output
 
@@ -74,11 +73,11 @@ The examples show only log records. Each submission also prints the package's ex
 
 | Type | Details |
 | --- | --- |
-| **Logged** | HTTP methods, retry counts, and response status codes<br>Exception types<br>Fallback activity and endpoint locations<br>Sitemap locations, filter settings, and URL counts when relevant |
-| **Not logged** | Request payloads, API keys sent with requests, submitted URLs, or sitemap contents<br>Exception messages or response bodies |
+| **Logged** | HTTP methods, retry counts, and response status codes<br>Exception types<br>Fallback activity and endpoint locations<br>Sitemap locations, nested sitemap URLs for failed HTTP requests, filter settings, and URL counts when relevant |
+| **Not logged** | By this package: request payloads, API keys sent with requests, submitted URLs, and sitemap contents<br>Exception messages or response bodies |
 
 !!! warning "Avoid Sensitive Information in Input Values"
-    Some log messages include sitemap locations, filter settings, and fallback endpoints as supplied. Do not include credentials or other sensitive information in these values. For example, avoid passing URLs like these:
+    Some log messages include sitemap locations, filter settings, and fallback endpoints as supplied. When a nested sitemap request from a sitemap index returns an HTTP error, the log includes that nested sitemap URL. The package logs only the exception type for connection errors and timeouts. Do not include credentials or other sensitive information in these values or in URLs referenced by sitemap indexes. For example, avoid passing URLs like these:
 
     ```text title=""
     https://example.com/sitemap.xml?api_key=SECRET_KEY

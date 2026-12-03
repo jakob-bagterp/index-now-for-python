@@ -25,6 +25,7 @@ How to use submit URLs to different search engines:
 
 How to handle errors:
 
+* [Logging](error-handling/logging.md)
 * [Retries and timeouts](error-handling/retries-and-timeouts.md)
 * [Fallback strategy](error-handling/fallback-strategy.md)
 * [Status codes](error-handling/status-codes.md)

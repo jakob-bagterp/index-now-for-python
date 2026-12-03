@@ -28,7 +28,7 @@ def test_submit_sitemap_to_index_now(website_data: IndexNowWebsiteData, capfd: o
         filter=LIVE_SUBMISSION_SITEMAP_FILTER,
         endpoint=endpoint,
     )
-    assert status_code in [200, 202]
+    assert status_code in {200, 202}
     terminal_output, _ = capfd.readouterr()
     assert f"URL(s) were submitted successfully to this IndexNow API endpoint:{Color.OFF} {endpoint}" in terminal_output
     assert (
@@ -53,7 +53,7 @@ def test_submit_sitemap_to_various_search_engines(endpoint: SearchEngineEndpoint
         )
     except (ConnectionError, Timeout) as error:
         pytest.skip(f"Connection to {endpoint} failed during live submission: {type(error).__name__}")
-    assert status_code in [200, 202]
+    assert status_code in {200, 202}
     terminal_output, _ = capfd.readouterr()
     assert f"URL(s) were submitted successfully to this IndexNow API endpoint:{Color.OFF} {endpoint}" in terminal_output
     assert (

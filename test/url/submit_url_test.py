@@ -17,7 +17,7 @@ def test_submit_url_to_various_search_engines(endpoint: SearchEngineEndpoint, ca
     status_code = submit_url_to_index_now(
         INDEX_NOW_FOR_PYTHON.authentication, "https://jakob-bagterp.github.io/index-now-for-python/", endpoint=endpoint
     )
-    assert status_code in [200, 202]
+    assert status_code in {200, 202}
     terminal_output, _ = capfd.readouterr()
     assert (
         f"{Color.GREEN}1 URL was submitted successfully to this IndexNow API endpoint:{Color.OFF} {endpoint}"

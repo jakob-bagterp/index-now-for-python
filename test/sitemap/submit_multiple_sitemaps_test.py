@@ -24,7 +24,7 @@ def test_submit_multiple_sitemaps_to_index_now(capfd: object) -> None:
     status_code = submit_sitemaps_to_index_now(
         INDEX_NOW_FOR_PYTHON.authentication, SITEMAP_LOCATIONS, filter=LIVE_SUBMISSION_SITEMAP_FILTER, endpoint=endpoint
     )
-    assert status_code in [200, 202]
+    assert status_code in {200, 202}
     terminal_output, _ = capfd.readouterr()
     assert f"URL(s) were submitted successfully to this IndexNow API endpoint:{Color.OFF} {endpoint}" in terminal_output
     assert (

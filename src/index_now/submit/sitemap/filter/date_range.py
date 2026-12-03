@@ -97,7 +97,8 @@ class Today(DateRange):
     """
 
     def __init__(self) -> None:
-        super().__init__(start=datetime.now(), end=datetime.now())
+        today = datetime.now()
+        super().__init__(start=today, end=today)
 
     def __repr__(self) -> str:
         return f"Today({self.start.date()})"
@@ -117,7 +118,8 @@ class Yesterday(DateRange):
     """
 
     def __init__(self) -> None:
-        super().__init__(start=datetime.now() - timedelta(days=1), end=datetime.now() - timedelta(days=1))
+        today = datetime.now()
+        super().__init__(start=today - timedelta(days=1), end=today - timedelta(days=1))
 
     def __repr__(self) -> str:
         return f"Yesterday(start={self.start.date()}, end={self.end.date()})"
@@ -166,7 +168,8 @@ class DaysAgo(DateRange):
     __slots__ = ["start", "end", "days_ago"]
 
     def __init__(self, days_ago: int) -> None:
-        super().__init__(start=datetime.now() - timedelta(days=days_ago), end=datetime.now())
+        today = datetime.now()
+        super().__init__(start=today - timedelta(days=days_ago), end=today)
         self.days_ago = days_ago
 
     def __repr__(self) -> str:

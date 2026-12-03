@@ -1,3 +1,5 @@
+import logging
+
 __all__ = [
     "IndexNowAuthentication",
     "SearchEngineEndpoint",
@@ -40,3 +42,6 @@ from .submit.sitemap.submit import submit_sitemap_to_index_now, submit_sitemaps_
 from .submit.url.submit import submit_url_to_index_now, submit_urls_to_index_now
 from .utility.api_key import generate_api_key
 from .version import __version__  # noqa
+
+# Suppress logging output by default. Applications can configure logging to see package log messages.
+logging.getLogger(__name__).addHandler(logging.NullHandler())

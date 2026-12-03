@@ -31,6 +31,9 @@ logging.basicConfig(
 )
 ```
 
+!!! info "Logging Suppressed by Default"
+    If your application has not configured logging, the package suppresses its log output by default. When you configure a logging handler, package messages propagate to it.
+
 ## Example Log Output
 
 For a successful submission to the default endpoint with no retries, the log output at `INFO` level is:

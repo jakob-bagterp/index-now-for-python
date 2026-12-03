@@ -1,4 +1,6 @@
+import logging
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -7,6 +9,8 @@ from colorist import Color
 from ..parse import SitemapUrl
 from .change_frequency import ChangeFrequency
 from .date_range import DateRange
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(slots=True, frozen=True)
@@ -93,12 +97,15 @@ class SitemapFilter:
     take: int | None = None
 
 
-def filter_sitemap_urls(urls: list[SitemapUrl], filter: SitemapFilter) -> list[str]:
+def filter_sitemap_urls(
+    urls: list[SitemapUrl], filter: SitemapFilter, sitemap_location: str | Sequence[str] | None = None
+) -> list[str]:
     """Filter URLs based on the given criteria.
 
     Args:
         urls (list[SitemapUrl]): List of URLs to be filtered.
         filter (SitemapFilter): Filter for URLs.
+        sitemap_location (str | Sequence[str] | None): Sitemap location or locations used to produce the URLs.
 
     Returns:
         list[str]: Filtered list of URLs, or empty list if no URLs are found.
@@ -112,9 +119,44 @@ def filter_sitemap_urls(urls: list[SitemapUrl], filter: SitemapFilter) -> list[s
             url for url in urls if not url.lastmod or date_range.is_within_range(datetime.fromisoformat(url.lastmod))
         ]
 
+    if sitemap_location is None:
+        sitemap_identifier = "<not provided>"
+    elif isinstance(sitemap_location, str):
+        sitemap_identifier = sitemap_location
+    else:
+        sitemap_identifier = tuple(sitemap_location)
+    active_filters = {
+        name: value
+        for name, value in (
+            ("change_frequency", filter.change_frequency),
+            ("date_range", filter.date_range),
+            ("contains", filter.contains),
+            ("excludes", filter.excludes),
+            ("skip", filter.skip),
+            ("take", filter.take),
+        )
+        if value is not None
+    }
+    input_count = len(urls)
+
+    def log_empty_filter_result() -> None:
+        logger.info(
+            "Sitemap filtering produced no URLs (sitemap=%s, input_count=%d, filters=%s)",
+            sitemap_identifier,
+            input_count,
+            active_filters,
+        )
+
     if not urls:
+        logger.debug(
+            "Skipping sitemap filters (sitemap=%s, filters=%s) because no URLs were supplied",
+            sitemap_identifier,
+            active_filters,
+        )
         print(f"{Color.YELLOW}No URLs given before filtering.{Color.OFF}")
         return []
+
+    logger.debug("Filtering %d sitemap URLs", input_count)
 
     if filter.change_frequency is not None:
         print(f"Number of URLs before filtering by change frequency {filter.change_frequency}: {len(urls)}")
@@ -131,6 +173,7 @@ def filter_sitemap_urls(urls: list[SitemapUrl], filter: SitemapFilter) -> list[s
         pattern = re.compile(filter.contains)
         urls = [url for url in urls if pattern.search(url.loc)]
         if not urls:
+            log_empty_filter_result()
             print(f'{Color.YELLOW}No URLs contained the pattern "{filter.contains}".{Color.OFF}')
             return []
         print(f'Number of URLs left after filtering by contains "{filter.contains}": {len(urls)}')
@@ -140,12 +183,14 @@ def filter_sitemap_urls(urls: list[SitemapUrl], filter: SitemapFilter) -> list[s
         pattern = re.compile(filter.excludes)
         urls = [url for url in urls if not pattern.search(url.loc)]
         if not urls:
+            log_empty_filter_result()
             print(f'{Color.YELLOW}No URLs left after excluding the pattern "{filter.excludes}".{Color.OFF}')
             return []
         print(f'Number of URLs left after filtering by excludes "{filter.excludes}": {len(urls)}')
 
     if filter.skip is not None:
         if filter.skip >= len(urls):
+            log_empty_filter_result()
             print(f"{Color.YELLOW}No URLs left after skipping {filter.skip} URL(s) from sitemap.{Color.OFF}")
             return []
         print(f"Number of URLs before skipping {filter.skip} URL(s) from sitemap: {len(urls)}")
@@ -154,10 +199,13 @@ def filter_sitemap_urls(urls: list[SitemapUrl], filter: SitemapFilter) -> list[s
 
     if filter.take is not None:
         if filter.take <= 0:
+            log_empty_filter_result()
             print(f"{Color.YELLOW}No URLs left. The value for take should be greater than 0.{Color.OFF}")
             return []
         print(f"Number of URLs before taking {filter.take} URL(s) from sitemap: {len(urls)}")
         urls = urls[: filter.take]
         print(f"Number of URLs left after taking {filter.take} URL(s) from sitemap: {len(urls)}")
 
-    return [url.loc for url in urls]
+    filtered_urls = [url.loc for url in urls]
+    logger.debug("Sitemap filtering retained %d of %d URLs", len(filtered_urls), input_count)
+    return filtered_urls

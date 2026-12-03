@@ -1,3 +1,4 @@
+import logging
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from enum import StrEnum, auto, unique
@@ -9,6 +10,8 @@ from colorist import Color
 
 from ...constant.cpu import NUMBER_OF_CPU_CORES
 from .get import get_sitemap_xml
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(slots=True, frozen=True)
@@ -92,7 +95,8 @@ def parse_sitemap_xml_and_get_urls_as_elements(sitemap_content: str | bytes | An
             )
             urls.append(url)
         return urls
-    except Exception:
+    except Exception as error:
+        logger.warning("Invalid sitemap XML (%s)", type(error).__name__)
         print(
             f"{Color.YELLOW}Invalid sitemap format. The XML could not be parsed. Please check the location of the sitemap.{Color.OFF}"
         )
@@ -112,7 +116,8 @@ def parse_sitemap_xml_and_get_urls(sitemap_content: str | bytes | Any) -> list[s
     try:
         sitemap_urls = parse_sitemap_xml_and_get_xpath_objects(sitemap_content, SitemapEntryType.URL, loc_only=True)
         return [str(url).strip() for url in sitemap_urls] if isinstance(sitemap_urls, list) and sitemap_urls else []
-    except Exception:
+    except Exception as error:
+        logger.warning("Invalid sitemap XML (%s)", type(error).__name__)
         print(
             f"{Color.YELLOW}Invalid sitemap format. The XML could not be parsed. Please check the location of the sitemap.{Color.OFF}"
         )
@@ -136,7 +141,8 @@ def parse_sitemap_xml_and_get_nested_sitemap_links(sitemap_content: str | bytes 
         return (
             [str(link).strip() for link in sitemap_links] if isinstance(sitemap_links, list) and sitemap_links else []
         )
-    except Exception:
+    except Exception as error:
+        logger.warning("Invalid sitemap XML (%s)", type(error).__name__)
         print(
             f"{Color.YELLOW}Invalid sitemap format. The XML could not be parsed. Please check the location of the sitemap.{Color.OFF}"
         )

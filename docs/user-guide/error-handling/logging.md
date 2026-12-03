@@ -8,9 +8,9 @@ tags:
 ---
 
 # Logging
+In addition to existing success and failure messages in the terminal, IndexNow for Python can log HTTP request results and endpoint fallbacks to your application's logging system. Configure Python's standard `logging` module to choose which messages to display and where they go. These logs can help with debugging and monitoring submissions.
 
-In addition to its existing success and failure messages, IndexNow for Python can log HTTP request results and endpoint fallbacks to your application's logging system. Configure Python's standard `logging` module to choose which messages to display and where they go. These logs can help with debugging and monitoring submissions.
-
+## Basic Configuration
 To see informational messages and warnings, configure logging in your application before calling a submission method:
 
 ```python linenums="1"
@@ -34,6 +34,23 @@ logging.basicConfig(
 !!! info "Logging Suppressed by Default"
     If your application has not configured logging, the package suppresses its log output by default. When you configure a logging handler, package messages propagate to it.
 
+## Advanced Configuration
+If you want to configure only this package, set the `index_now` logger's level and attach a handler. The logger level controls which messages pass through. The handler controls where they go and how they are formatted:
+
+```python linenums="1" hl_lines="3 6 8-9"
+import logging
+
+logger = logging.getLogger("index_now")
+logger.setLevel(logging.INFO)
+
+handler = logging.StreamHandler()
+handler.setFormatter(logging.Formatter("%(levelname)s %(name)s: %(message)s"))
+logger.addHandler(handler)
+logger.propagate = False
+```
+
+Setting `propagate` to `False` prevents these messages from also reaching handlers on the root logger.
+
 ## Example Log Output
 
 For a successful submission to the default endpoint with no retries, the log output at `INFO` level is:
@@ -53,15 +70,17 @@ INFO index_now.submit.fallback: Submission accepted with HTTP status 200 on endp
 
 The examples show only log records. Each submission also prints the package's existing terminal messages.
 
-The package logs HTTP methods, response status codes, request exception types, and endpoint fallbacks. It does not log request payloads or the URL submitted for indexing. Fallback messages include the configured endpoint, so avoid putting credentials or other secrets in a custom endpoint URL.
+## What Is Logged?
 
-You can configure logging more selectively by setting the `index_now` logger's level or attaching a handler to it:
+| Type | Details |
+| --- | --- |
+| **Logged** | HTTP methods, retry counts, and response status codes<br>Exception types<br>Fallback activity and endpoint locations<br>Sitemap locations, filter settings, and URL counts when relevant |
+| **Not logged** | Request payloads, API keys sent with requests, submitted URLs, or sitemap contents<br>Exception messages or response bodies |
 
-```python
-import logging
+!!! warning "Avoid Sensitive Information in Input Values"
+    Some log messages include sitemap locations, filter settings, and fallback endpoints as supplied. Do not include credentials or other sensitive information in these values. For example, avoid passing URLs like these:
 
-logger = logging.getLogger("index_now")
-logger.setLevel(logging.INFO)
-```
-
-Configure handlers and formatting in your application as needed.
+    ```text title=""
+    https://example.com/sitemap.xml?api_key=SECRET_KEY
+    https://example.com/login?username=USER&password=PASSWORD
+    ```

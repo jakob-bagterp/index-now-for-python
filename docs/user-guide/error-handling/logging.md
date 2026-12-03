@@ -9,11 +9,11 @@ tags:
 
 # Logging
 
-IndexNow for Python uses Python's standard `logging` module to report HTTP request results and endpoint fallback decisions. The package does not configure logging for your application, so you choose the log level and output format.
+In addition to its existing success and failure messages, IndexNow for Python can log HTTP request results and endpoint fallbacks to your application's logging system. Configure Python's standard `logging` module to choose which messages to display and where they go. These logs can help with debugging and monitoring submissions.
 
 To see informational messages and warnings, configure logging in your application before calling a submission method:
 
-```python
+```python linenums="1"
 import logging
 
 logging.basicConfig(
@@ -24,12 +24,14 @@ logging.basicConfig(
 
 Use `logging.DEBUG` to include details about each request and endpoint attempt:
 
-```python
+```python linenums="3" hl_lines="2"
 logging.basicConfig(
     level=logging.DEBUG,
     format="%(levelname)s %(name)s: %(message)s",
 )
 ```
+
+## Example Log Output
 
 For a successful submission to the default endpoint with no retries, the log output at `INFO` level is:
 
@@ -46,9 +48,9 @@ DEBUG index_now.utility.http_client: GET request completed with HTTP status 200
 INFO index_now.submit.fallback: Submission accepted with HTTP status 200 on endpoint https://api.indexnow.org/indexnow
 ```
 
-These examples show only the logging output. The package's existing colored terminal messages are also printed.
+The examples show only log records. Each submission also prints the package's existing terminal messages.
 
-The package logs HTTP methods, response status codes, request exception types, and fallback decisions. It does not log request payloads or the URL submitted for indexing. Fallback messages include the configured endpoint, so avoid putting credentials or other secrets in a custom endpoint URL.
+The package logs HTTP methods, response status codes, request exception types, and endpoint fallbacks. It does not log request payloads or the URL submitted for indexing. Fallback messages include the configured endpoint, so avoid putting credentials or other secrets in a custom endpoint URL.
 
 You can configure logging more selectively by setting the `index_now` logger's level or attaching a handler to it:
 
@@ -59,4 +61,4 @@ logger = logging.getLogger("index_now")
 logger.setLevel(logging.INFO)
 ```
 
-Configure handlers and formatting in your application as needed. The package leaves existing terminal progress and result messages unchanged.
+Configure handlers and formatting in your application as needed.

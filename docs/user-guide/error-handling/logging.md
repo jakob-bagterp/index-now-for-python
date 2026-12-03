@@ -36,7 +36,7 @@ These examples configure only the `index_now` logger. Logs from other libraries,
 !!! info "Logging Suppressed by Default"
     If your application has not configured logging, the package suppresses its log output by default. The handler above receives only `index_now` records.
 
-### Controling Log Level
+### Set the Log Level
 Set the logger to `logging.DEBUG` to include details about each request and endpoint attempt:
 
 ```python linenums="4"
@@ -44,7 +44,7 @@ logger.setLevel(logging.DEBUG)
 ```
 
 ### Sending Logs to a File
-To send package logs to a file instead, replace the `StreamHandler` with a `FileHandler` instead:
+To send package logs to a file, replace the `StreamHandler` with a `FileHandler`:
 
 ```python linenums="6"
 handler = logging.FileHandler("index-now.log")

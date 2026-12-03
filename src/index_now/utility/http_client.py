@@ -1,9 +1,13 @@
+import logging
 from http import HTTPStatus
 
 from requests import Response, Session
 from requests.adapters import HTTPAdapter
+from requests.exceptions import RequestException
 from urllib3.response import BaseHTTPResponse
 from urllib3.util.retry import Retry
+
+logger = logging.getLogger(__name__)
 
 REQUEST_TIMEOUT_IN_SECONDS = 30
 
@@ -68,13 +72,27 @@ def get(url: str, retries: int = 0, **kwargs: object) -> Response:
     """Send a `GET` request with optional retries and a default timeout."""
 
     kwargs.setdefault("timeout", REQUEST_TIMEOUT_IN_SECONDS)
+    logger.debug("Sending GET request (configured retries: %d)", retries)
     with create_session(retries) as session:
-        return session.get(url, **kwargs)  # type: ignore[arg-type]
+        try:
+            response = session.get(url, **kwargs)  # type: ignore[arg-type]
+        except RequestException as error:
+            logger.warning("GET request failed with %s", type(error).__name__)
+            raise
+    logger.debug("GET request completed with HTTP status %d", response.status_code)
+    return response
 
 
 def post(url: str, retries: int = 0, **kwargs: object) -> Response:
     """Send a `POST` request with optional retries and a default timeout."""
 
     kwargs.setdefault("timeout", REQUEST_TIMEOUT_IN_SECONDS)
+    logger.debug("Sending POST request (configured retries: %d)", retries)
     with create_session(retries) as session:
-        return session.post(url, **kwargs)  # type: ignore[arg-type]
+        try:
+            response = session.post(url, **kwargs)  # type: ignore[arg-type]
+        except RequestException as error:
+            logger.warning("POST request failed with %s", type(error).__name__)
+            raise
+    logger.debug("POST request completed with HTTP status %d", response.status_code)
+    return response

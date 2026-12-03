@@ -2,8 +2,8 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import repeat
 from typing import Any
 
-from ...constant.cpu import NUMBER_OF_CPU_CORES
 from ...utility import http_client
+from ...utility.cpu import get_number_of_cpu_cores
 
 
 def get_sitemap_xml(sitemap_location: str, retries: int = 0) -> str | bytes | Any:
@@ -48,7 +48,7 @@ def get_multiple_sitemap_xml(sitemap_locations: list[str], retries: int = 0) -> 
     if len(sitemap_locations) == 1:
         return [get_sitemap_xml(sitemap_locations[0], retries=retries)]
 
-    max_workers = min(max(1, NUMBER_OF_CPU_CORES - 1), len(sitemap_locations))
+    max_workers = min(max(1, get_number_of_cpu_cores() - 1), len(sitemap_locations))
     with ThreadPoolExecutor(max_workers=max_workers) as executor:
         multiple_contents = list(executor.map(get_sitemap_xml, sitemap_locations, repeat(retries)))
 

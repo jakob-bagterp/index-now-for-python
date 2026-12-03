@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 def _report_sitemap_failure(sitemap_location: str, response: Response) -> int:
-    logger.warning("Sitemap request returned HTTP status %d", response.status_code)
+    logger.warning("Request returned HTTP status %d for sitemap: %s", response.status_code, sitemap_location)
     print(f"{Color.YELLOW}Failure. Please check the sitemap location: {sitemap_location}{Color.OFF}")
     print(f"Status code: {Color.RED}{response.status_code}{Color.OFF}")
     print(f"Response: {response.text}")
@@ -167,7 +167,7 @@ def submit_sitemap_to_index_now(
             return HTTPStatus.UNPROCESSABLE_ENTITY
         urls = filter_sitemap_urls(url_elements, filter, sitemap_location=sitemap_location)
         if not urls:
-            logger.info("Sitemap URL filtering returned no URLs")
+            logger.info("No URLs after filtering sitemap: %s", sitemap_location)
             print(f"{Color.YELLOW}No URLs left after filtering. Please check your filter parameters.{Color.OFF}")
             return HTTPStatus.NO_CONTENT
 
@@ -177,7 +177,7 @@ def submit_sitemap_to_index_now(
             f"{Color.YELLOW}No URLs found in the sitemap. Please check the sitemap location: {sitemap_location}{Color.OFF}"
         )
         return HTTPStatus.UNPROCESSABLE_ENTITY
-    logger.info("Prepared %d URL(s) from sitemap", len(urls))
+    logger.info("Prepared %d URL(s) from sitemap: %s", len(urls), sitemap_location)
     print(f"Found {Color.GREEN}{len(urls):,} URL(s){Color.OFF} in total from this sitemap: {sitemap_location}")
     status_code = submit_urls_to_index_now(authentication, urls, endpoint=endpoint, retries=retries)
     return status_code
@@ -335,7 +335,7 @@ def submit_sitemaps_to_index_now(
     if filter is not None:
         merged_urls = filter_sitemap_urls(url_elements, filter, sitemap_location=sitemap_locations)
         if not merged_urls:
-            logger.info("Sitemap URL filtering returned no URLs")
+            logger.info("No URLs after filtering %d sitemaps", len(sitemap_locations))
             print(f"{Color.YELLOW}No URLs left after filtering. Please check your filter parameters.{Color.OFF}")
             return HTTPStatus.NO_CONTENT
 

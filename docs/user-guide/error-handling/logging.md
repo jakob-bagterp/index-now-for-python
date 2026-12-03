@@ -27,14 +27,15 @@ logger.propagate = False
 
 How it works:
 
+* The `getLogger` call returns the `index_now` logger, which receives log records from this package.
 * The `setLevel` controls which messages pass through.
 * The `handler` controls where they go and how they are formatted.
 * The `propagate` setting prevents these messages from also reaching handlers on the root logger.
 
-These examples configure only the `index_now` logger. Logs from other libraries, for example `urllib3` or other packages, follow your application's logging configuration.
-
 !!! info "Logging Suppressed by Default"
-    If your application has not configured logging, the package suppresses its log output by default. The handler above receives only `index_now` records.
+    If your application has not configured logging, this package suppresses its log output by default.
+
+    Logs from other libraries, for example `urllib3` or other packages, follow your application's logging configuration.
 
 ### Set the Log Level
 Set the logger to `logging.DEBUG` to include details about each request and endpoint attempt:
@@ -71,10 +72,12 @@ The examples show only log records. Each submission also prints the package's ex
 
 ## What Is Logged?
 
+By this package:
+
 | Type | Details |
 | --- | --- |
 | **Logged** | HTTP methods, retry counts, and response status codes<br>Exception types<br>Fallback activity and endpoint locations<br>Sitemap locations, nested sitemap URLs for failed HTTP requests, filter settings, and URL counts when relevant |
-| **Not logged** | By this package: request payloads, API keys sent with requests, submitted URLs, and sitemap contents<br>Exception messages or response bodies |
+| **Not logged** | Request payloads, API keys sent with requests, submitted URLs, and sitemap contents<br>Exception messages or response bodies |
 
 !!! warning "Avoid Sensitive Information in Input Values"
     Some log messages include sitemap locations, filter settings, and fallback endpoints as supplied. When a nested sitemap request from a sitemap index returns an HTTP error, the log includes that nested sitemap URL. The package logs only the exception type for connection errors and timeouts. Do not include credentials or other sensitive information in these values or in URLs referenced by sitemap indexes. For example, avoid passing URLs like these:

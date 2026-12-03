@@ -43,21 +43,25 @@ def test_sitemap_filter_logs_empty_result_with_sitemap_and_filter_settings(caplo
     assert "private-sitemap-token" in caplog.text
 
 
-def test_sitemap_failure_logs_status_without_location_or_response_body(caplog: LogCaptureFixture) -> None:
-    private_data = "private-sitemap-response"
+def test_sitemap_failure_logs_location_and_status_without_response_body(caplog: LogCaptureFixture) -> None:
+    private_token = "private-sitemap-token"
+    private_response_body = "private-sitemap-response"
     response = Response()
     response.status_code = HTTPStatus.NOT_FOUND
-    response._content = private_data.encode()
+    response._content = private_response_body.encode()
 
     with caplog.at_level(logging.WARNING, logger="index_now.submit.sitemap.submit"):
-        status_code = _report_sitemap_failure(f"https://example.com/sitemap.xml?token={private_data}", response)
+        status_code = _report_sitemap_failure(f"https://example.com/sitemap.xml?token={private_token}", response)
 
     assert status_code == HTTPStatus.NOT_FOUND
-    assert caplog.messages == ["Sitemap request returned HTTP status 404"]
-    assert private_data not in caplog.text
+    assert caplog.messages == [
+        f"Request returned HTTP status 404 for sitemap: https://example.com/sitemap.xml?token={private_token}"
+    ]
+    assert private_token in caplog.text
+    assert private_response_body not in caplog.text
 
 
-def test_sitemap_submission_logs_url_count_without_sitemap_location(
+def test_sitemap_submission_logs_url_count_with_sitemap_location(
     caplog: LogCaptureFixture, monkeypatch: MonkeyPatch
 ) -> None:
     private_data = "private-sitemap-token"
@@ -81,5 +85,5 @@ def test_sitemap_submission_logs_url_count_without_sitemap_location(
         status_code = submit_sitemap_to_index_now(authentication, sitemap_location)
 
     assert status_code == HTTPStatus.ACCEPTED
-    assert caplog.messages == ["Prepared 1 URL(s) from sitemap"]
-    assert private_data not in caplog.text
+    assert caplog.messages == [f"Prepared 1 URL(s) from sitemap: {sitemap_location}"]
+    assert private_data in caplog.text

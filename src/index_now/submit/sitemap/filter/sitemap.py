@@ -119,6 +119,7 @@ def filter_sitemap_urls(
             url for url in urls if not url.lastmod or date_range.is_within_range(datetime.fromisoformat(url.lastmod))
         ]
 
+    sitemap_identifier: str | tuple[str, ...]
     if sitemap_location is None:
         sitemap_identifier = "<not provided>"
     elif isinstance(sitemap_location, str):

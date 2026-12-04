@@ -30,15 +30,6 @@ Assuming that [Python](https://www.python.org/) is already installed, execute th
     uv add index-now-for-python
     ```
 
-=== "brew"
-
-    Homebrew is available for macOS and Linux.
-
-    ```shell title=""
-    brew tap jakob-bagterp/index-now-for-python
-    brew install index-now-for-python
-    ```
-
 Find more details in the [installation guide](installation.md).
 
 ## 2. Set Up an API Key

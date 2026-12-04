@@ -61,10 +61,10 @@ brew tap jakob-bagterp/index-now-for-python
 brew install index-now-for-python
 ```
 
-Homebrew installs IndexNow for Python for its own Python 3.11, so run your scripts with `python3.11`:
+Homebrew installs IndexNow for Python for its own Python 3.11, so run your scripts with Homebrew's `python3.11`:
 
 ```shell title=""
-python3.11 script.py
+"$(brew --prefix python@3.11)/bin/python3.11" script.py
 ```
 
 Use the same commands to keep the package up to date with Homebrew.

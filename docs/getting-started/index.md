@@ -7,19 +7,30 @@ tags:
     - Authentication
     - API Key
     - PyPI
+    - uv
 ---
 
 # Get Started in 3 Easy Steps 🚀
 Ready to try the easy way to submit URLs to the IndexNow API of various search engines? Let's get started:
 
 ## 1. Install IndexNow for Python Package
-Assuming that [Python](https://www.python.org/) is already installed, execute this command in the terminal to install the Timer package:
+Assuming that [Python](https://www.python.org/) is already installed, execute this command in the terminal to install the IndexNow for Python package:
 
-```shell title=""
-pip install index-now-for-python
-```
+=== "pip"
 
-Find more details and options in the [installation guide](installation.md).
+    ```shell title=""
+    pip install index-now-for-python
+    ```
+
+=== "uv"
+
+    Requires a uv project. If you don't have one yet, create it with `uv init` first.
+
+    ```shell title=""
+    uv add index-now-for-python
+    ```
+
+Find more details in the [installation guide](installation.md).
 
 ## 2. Set Up an API Key
 To verify ownership of your domain, you need to create an API key. This key is hosted on your website so that the IndexNow API service can authenticate your requests. The API key is required each time you submit a URL to the IndexNow API.

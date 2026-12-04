@@ -115,7 +115,9 @@ def parse_sitemap_xml_and_get_urls(sitemap_content: str | bytes | Any) -> list[s
 
     try:
         sitemap_urls = parse_sitemap_xml_and_get_xpath_objects(sitemap_content, SitemapEntryType.URL, loc_only=True)
-        return [str(url).strip() for url in sitemap_urls] if isinstance(sitemap_urls, list) and sitemap_urls else []
+        if not isinstance(sitemap_urls, list):
+            return []
+        return [url.strip() for url in cast(list[object], sitemap_urls) if isinstance(url, str)]
     except Exception as error:
         logger.warning("Invalid sitemap XML (%s)", type(error).__name__)
         print(

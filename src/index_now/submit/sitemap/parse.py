@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from enum import StrEnum, auto, unique
 from itertools import repeat
-from typing import Any
+from typing import Any, cast
 
 import lxml.etree
 from colorist import Color
@@ -115,7 +115,9 @@ def parse_sitemap_xml_and_get_urls(sitemap_content: str | bytes | Any) -> list[s
 
     try:
         sitemap_urls = parse_sitemap_xml_and_get_xpath_objects(sitemap_content, SitemapEntryType.URL, loc_only=True)
-        return [str(url).strip() for url in sitemap_urls] if isinstance(sitemap_urls, list) and sitemap_urls else []
+        if not isinstance(sitemap_urls, list):
+            return []
+        return [url.strip() for url in cast(list[object], sitemap_urls) if isinstance(url, str)]
     except Exception as error:
         logger.warning("Invalid sitemap XML (%s)", type(error).__name__)
         print(
@@ -138,9 +140,9 @@ def parse_sitemap_xml_and_get_nested_sitemap_links(sitemap_content: str | bytes 
         sitemap_links = parse_sitemap_xml_and_get_xpath_objects(
             sitemap_content, SitemapEntryType.SITEMAP, loc_only=True
         )
-        return (
-            [str(link).strip() for link in sitemap_links] if isinstance(sitemap_links, list) and sitemap_links else []
-        )
+        if not isinstance(sitemap_links, list):
+            return []
+        return [link.strip() for link in cast(list[object], sitemap_links) if isinstance(link, str)]
     except Exception as error:
         logger.warning("Invalid sitemap XML (%s)", type(error).__name__)
         print(

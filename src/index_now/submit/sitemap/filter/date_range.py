@@ -83,6 +83,53 @@ class Between(DateRange):
         return self.start.date() < date.date() < self.end.date()
 
 
+class TimeRange(DateRange):
+    """A range of exact points in time for filtering sitemap URLs, e.g. the time since the previous submission.
+
+    Unlike the other date ranges, `TimeRange` compares the full timestamp and not only the date, so a URL modified
+    before `start` on the same day is left out. This requires that `start`, `end` and the `<lastmod>` element of the
+    sitemap entry all include a time zone, e.g. `2025-01-01T08:00:00+00:00`. If one of them does not, e.g. a
+    `<lastmod>` with only a date, the dates are compared instead, including both `start` and `end`.
+
+    Args:
+        start (datetime): The start of the range (not included in evaluation).
+        end (datetime): The end of the range (included in evaluation).
+
+    Example:
+        ```python linenums="1" hl_lines="6-9"
+        from datetime import UTC, datetime
+        from index_now import TimeRange, SitemapFilter
+
+        previous_submission = datetime(2025, 1, 1, 8, 0, tzinfo=UTC)
+
+        since_previous_submission = TimeRange(
+            start=previous_submission,
+            end=datetime.now(UTC),
+        )
+
+        filter = SitemapFilter(date_range=since_previous_submission)
+        ```
+    """
+
+    def __init__(self, start: datetime, end: datetime) -> None:
+        super().__init__(start=start, end=end)
+
+    def __repr__(self) -> str:
+        return f"TimeRange(start={self.start.isoformat()}, end={self.end.isoformat()})"
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, self.__class__):
+            return False
+        return self.start == other.start and self.end == other.end
+
+    def is_within_range(self, date: datetime) -> bool:
+        """Check if a given point in time is within the range."""
+
+        if all(timestamp.tzinfo is not None for timestamp in (self.start, self.end, date)):
+            return self.start < date <= self.end
+        return self.start.date() <= date.date() <= self.end.date()
+
+
 class Today(DateRange):
     """Today as range for filtering sitemap URLs.
 

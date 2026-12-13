@@ -1,5 +1,5 @@
 from abc import ABC
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 
 class DateRange(ABC):
@@ -125,9 +125,23 @@ class TimeRange(DateRange):
     def is_within_range(self, date: datetime) -> bool:
         """Check if a given point in time is within the range."""
 
-        if all(timestamp.tzinfo is not None for timestamp in (self.start, self.end, date)):
-            return self.start < date <= self.end
+        if all(_is_aware(timestamp) for timestamp in (self.start, self.end, date)):
+            return _as_instant(self.start) < _as_instant(date) <= _as_instant(self.end)
         return self.start.date() <= date.date() <= self.end.date()
+
+
+def _is_aware(timestamp: datetime) -> bool:
+    return timestamp.utcoffset() is not None
+
+
+def _as_instant(timestamp: datetime) -> datetime:
+    """Convert an aware timestamp to UTC, so timestamps in the same time zone are compared as exact points in time.
+
+    Python compares timestamps that share a time zone by their wall time and ignores `fold`, e.g. the repeated hour
+    when daylight saving time ends. A naive timestamp is returned as is.
+    """
+
+    return timestamp.astimezone(UTC) if _is_aware(timestamp) else timestamp
 
 
 class Today(DateRange):

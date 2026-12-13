@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import pytest
 
@@ -8,6 +9,13 @@ from index_now.submit.sitemap.filter.sitemap import SitemapUrl, filter_sitemap_u
 PREVIOUS_RUN = datetime(2026, 12, 12, 9, 34, 55, tzinfo=UTC)
 THIS_RUN = datetime(2026, 12, 13, 7, 0, 6, tzinfo=UTC)
 COPENHAGEN = timezone(timedelta(hours=1))
+NEW_YORK: ZoneInfo | None
+try:
+    NEW_YORK = ZoneInfo("America/New_York")  # Daylight saving time ends at 02:00 on November 1, 2026.
+except ZoneInfoNotFoundError:  # E.g. on Windows without the tzdata package.
+    NEW_YORK = None
+
+requires_new_york_time_zone = pytest.mark.skipif(NEW_YORK is None, reason="Time zone America/New_York not available")
 
 
 @pytest.mark.parametrize(
@@ -83,3 +91,14 @@ def test_time_range_repr() -> None:
         repr(TimeRange(start=PREVIOUS_RUN, end=THIS_RUN))
         == "TimeRange(start=2026-12-12T09:34:55+00:00, end=2026-12-13T07:00:06+00:00)"
     )
+
+
+@requires_new_york_time_zone
+def test_time_range_compares_exact_instants_when_daylight_saving_time_ends() -> None:
+    time_range = TimeRange(
+        start=datetime(2026, 11, 1, 1, 30, tzinfo=NEW_YORK, fold=0),  # 05:30 UTC.
+        end=datetime(2026, 11, 1, 2, 0, tzinfo=NEW_YORK),  # 07:00 UTC.
+    )
+    assert time_range.is_within_range(datetime(2026, 11, 1, 1, 15, tzinfo=NEW_YORK, fold=1))  # 06:15 UTC.
+    assert time_range.is_within_range(datetime(2026, 11, 1, 1, 45, tzinfo=NEW_YORK, fold=0))  # 05:45 UTC.
+    assert not time_range.is_within_range(datetime(2026, 11, 1, 1, 15, tzinfo=NEW_YORK, fold=0))  # 05:15 UTC.

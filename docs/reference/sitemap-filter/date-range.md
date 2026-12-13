@@ -111,3 +111,8 @@ This will effectively filter out URLs outside of this date range, ensuring that 
 ::: index_now.submit.sitemap.filter.date_range.EarlierThanAndIncluding
     options:
         members: false
+
+### `TimeRange`
+::: index_now.submit.sitemap.filter.date_range.TimeRange
+    options:
+        members: false

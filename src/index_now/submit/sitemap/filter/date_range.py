@@ -1,5 +1,7 @@
 from abc import ABC
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
+
+from ....utility import timestamp
 
 
 class DateRange(ABC):
@@ -120,63 +122,14 @@ class TimeRange(DateRange):
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, self.__class__):
             return False
-        return _is_same_instant(self.start, other.start) and _is_same_instant(self.end, other.end)
+        return timestamp.is_same_instant(self.start, other.start) and timestamp.is_same_instant(self.end, other.end)
 
     def is_within_range(self, date: datetime) -> bool:
         """Check if a given point in time is within the range."""
 
-        if all(_is_aware(timestamp) for timestamp in (self.start, self.end, date)):
-            return _as_instant(self.start) < _as_instant(date) <= _as_instant(self.end)
+        if all(timestamp.is_aware(point_in_time) for point_in_time in (self.start, self.end, date)):
+            return timestamp.as_instant(self.start) < timestamp.as_instant(date) <= timestamp.as_instant(self.end)
         return self.start.date() <= date.date() <= self.end.date()
-
-
-def _is_aware(timestamp: datetime) -> bool:
-    """Check if a timestamp is aware, i.e. has a time zone with a known offset from UTC.
-
-    Args:
-        timestamp (datetime): The timestamp to check.
-
-    Returns:
-        bool: `True` if the timestamp is aware, otherwise `False` if it is naive.
-    """
-
-    return timestamp.utcoffset() is not None
-
-
-_UNIX_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
-
-
-def _as_instant(timestamp: datetime) -> timedelta:
-    """Convert an aware timestamp to its time since the Unix epoch, so timestamps are compared as exact points in time.
-
-    Python compares timestamps that share a time zone by their wall time and ignores `fold`, e.g. the repeated hour
-    when daylight saving time ends. Subtraction from the Unix epoch respects `fold` and, unlike conversion to UTC,
-    can't overflow at the limits of `datetime`, e.g. for `0001-01-01T00:00:00+01:00`.
-
-    Args:
-        timestamp (datetime): The aware timestamp to convert.
-
-    Returns:
-        timedelta: The time since the Unix epoch.
-    """
-
-    return timestamp - _UNIX_EPOCH
-
-
-def _is_same_instant(first: datetime, second: datetime) -> bool:
-    """Check if two timestamps are the same point in time if both are aware, otherwise if they are equal as is.
-
-    Args:
-        first (datetime): The first timestamp.
-        second (datetime): The second timestamp.
-
-    Returns:
-        bool: `True` if the timestamps are the same, otherwise `False`.
-    """
-
-    if _is_aware(first) and _is_aware(second):
-        return _as_instant(first) == _as_instant(second)
-    return first == second
 
 
 class Today(DateRange):

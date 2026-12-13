@@ -477,6 +477,7 @@ dev = [
     { name = "tox" },
     { name = "tox-gh-actions" },
     { name = "tox-uv" },
+    { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
 docs = [
     { name = "mkdocs" },
@@ -510,6 +511,7 @@ dev = [
     { name = "tox", specifier = "==4.67.13" },
     { name = "tox-gh-actions", specifier = "==3.5.1" },
     { name = "tox-uv", specifier = "==1.37.7" },
+    { name = "tzdata", marker = "sys_platform == 'win32'", specifier = "==2025.3" },
 ]
 docs = [
     { name = "mkdocs", specifier = "==1.6.1" },

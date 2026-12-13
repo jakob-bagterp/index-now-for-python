@@ -50,6 +50,7 @@ dev = [
     "tox==4.67.13",
     "tox-gh-actions==3.5.1",
     "tox-uv==1.37.7",
+    "tzdata==2025.3; sys_platform == 'win32'",  # Time zones for zoneinfo in tests, as Windows has no time zone database.
 ]
 docs = [
     "mkdocs==1.6.1",

@@ -19,6 +19,7 @@ __all__ = [
     "EarlierThan",
     "LaterThanAndIncluding",
     "EarlierThanAndIncluding",
+    "TimeRange",
     "generate_api_key",
 ]
 
@@ -34,6 +35,7 @@ from .submit.sitemap.filter.date_range import (
     EarlierThanAndIncluding,
     LaterThan,
     LaterThanAndIncluding,
+    TimeRange,
     Today,
     Yesterday,
 )

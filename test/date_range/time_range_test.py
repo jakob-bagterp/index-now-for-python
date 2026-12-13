@@ -102,3 +102,11 @@ def test_time_range_compares_exact_instants_when_daylight_saving_time_ends() -> 
     assert time_range.is_within_range(datetime(2026, 11, 1, 1, 15, tzinfo=NEW_YORK, fold=1))  # 06:15 UTC.
     assert time_range.is_within_range(datetime(2026, 11, 1, 1, 45, tzinfo=NEW_YORK, fold=0))  # 05:45 UTC.
     assert not time_range.is_within_range(datetime(2026, 11, 1, 1, 15, tzinfo=NEW_YORK, fold=0))  # 05:15 UTC.
+
+
+@requires_new_york_time_zone
+def test_time_range_equality_distinguishes_repeated_hour() -> None:
+    end = datetime(2026, 11, 1, 2, 0, tzinfo=NEW_YORK)
+    first_time = TimeRange(start=datetime(2026, 11, 1, 1, 30, tzinfo=NEW_YORK, fold=0), end=end)
+    second_time = TimeRange(start=datetime(2026, 11, 1, 1, 30, tzinfo=NEW_YORK, fold=1), end=end)
+    assert first_time != second_time

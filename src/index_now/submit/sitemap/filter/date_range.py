@@ -120,7 +120,7 @@ class TimeRange(DateRange):
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, self.__class__):
             return False
-        return self.start == other.start and self.end == other.end
+        return _as_instant(self.start) == _as_instant(other.start) and _as_instant(self.end) == _as_instant(other.end)
 
     def is_within_range(self, date: datetime) -> bool:
         """Check if a given point in time is within the range."""

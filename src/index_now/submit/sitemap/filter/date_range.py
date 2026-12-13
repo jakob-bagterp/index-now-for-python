@@ -120,7 +120,7 @@ class TimeRange(DateRange):
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, self.__class__):
             return False
-        return _as_instant(self.start) == _as_instant(other.start) and _as_instant(self.end) == _as_instant(other.end)
+        return _is_same_instant(self.start, other.start) and _is_same_instant(self.end, other.end)
 
     def is_within_range(self, date: datetime) -> bool:
         """Check if a given point in time is within the range."""
@@ -143,20 +143,40 @@ def _is_aware(timestamp: datetime) -> bool:
     return timestamp.utcoffset() is not None
 
 
-def _as_instant(timestamp: datetime) -> datetime:
-    """Convert an aware timestamp to UTC, so timestamps in the same time zone are compared as exact points in time.
+_UNIX_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+
+
+def _as_instant(timestamp: datetime) -> timedelta:
+    """Convert an aware timestamp to its time since the Unix epoch, so timestamps are compared as exact points in time.
 
     Python compares timestamps that share a time zone by their wall time and ignores `fold`, e.g. the repeated hour
-    when daylight saving time ends.
+    when daylight saving time ends. Subtraction from the Unix epoch respects `fold` and, unlike conversion to UTC,
+    can't overflow at the limits of `datetime`, e.g. for `0001-01-01T00:00:00+01:00`.
 
     Args:
-        timestamp (datetime): The timestamp to convert.
+        timestamp (datetime): The aware timestamp to convert.
 
     Returns:
-        datetime: The timestamp in UTC if it is aware, otherwise the naive timestamp as is.
+        timedelta: The time since the Unix epoch, which is negative for timestamps before 1970.
     """
 
-    return timestamp.astimezone(UTC) if _is_aware(timestamp) else timestamp
+    return timestamp - _UNIX_EPOCH
+
+
+def _is_same_instant(first: datetime, second: datetime) -> bool:
+    """Check if two timestamps are the same point in time if both are aware, otherwise if they are equal as is.
+
+    Args:
+        first (datetime): The first timestamp.
+        second (datetime): The second timestamp.
+
+    Returns:
+        bool: `True` if the timestamps are the same, otherwise `False`.
+    """
+
+    if _is_aware(first) and _is_aware(second):
+        return _as_instant(first) == _as_instant(second)
+    return first == second
 
 
 class Today(DateRange):

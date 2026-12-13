@@ -102,3 +102,14 @@ def test_time_range_equality_distinguishes_repeated_hour() -> None:
     first_time = TimeRange(start=datetime(2026, 11, 1, 1, 30, tzinfo=NEW_YORK, fold=0), end=end)
     second_time = TimeRange(start=datetime(2026, 11, 1, 1, 30, tzinfo=NEW_YORK, fold=1), end=end)
     assert first_time != second_time
+
+
+@pytest.mark.parametrize(
+    "date_to_check",
+    [
+        datetime(1, 1, 1, 0, 0, tzinfo=timezone(timedelta(hours=1))),  # Before 0001-01-01 in UTC.
+        datetime(9999, 12, 31, 23, 59, tzinfo=timezone(timedelta(hours=-1))),  # After 9999-12-31 in UTC.
+    ],
+)
+def test_time_range_handles_timestamps_at_datetime_limits(date_to_check: datetime) -> None:
+    assert not TimeRange(start=PREVIOUS_RUN, end=THIS_RUN).is_within_range(date_to_check)

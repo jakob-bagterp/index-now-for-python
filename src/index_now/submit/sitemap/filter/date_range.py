@@ -131,6 +131,15 @@ class TimeRange(DateRange):
 
 
 def _is_aware(timestamp: datetime) -> bool:
+    """Check if a timestamp is aware, i.e. has a time zone with a known offset from UTC.
+
+    Args:
+        timestamp (datetime): The timestamp to check.
+
+    Returns:
+        bool: `True` if the timestamp is aware, otherwise `False` if it is naive.
+    """
+
     return timestamp.utcoffset() is not None
 
 
@@ -138,7 +147,13 @@ def _as_instant(timestamp: datetime) -> datetime:
     """Convert an aware timestamp to UTC, so timestamps in the same time zone are compared as exact points in time.
 
     Python compares timestamps that share a time zone by their wall time and ignores `fold`, e.g. the repeated hour
-    when daylight saving time ends. A naive timestamp is returned as is.
+    when daylight saving time ends.
+
+    Args:
+        timestamp (datetime): The timestamp to convert.
+
+    Returns:
+        datetime: The timestamp in UTC if it is aware, otherwise the naive timestamp as is.
     """
 
     return timestamp.astimezone(UTC) if _is_aware(timestamp) else timestamp

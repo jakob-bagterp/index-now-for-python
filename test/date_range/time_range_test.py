@@ -57,8 +57,8 @@ def test_time_range_filters_sitemap_urls_modified_since_previous_run() -> None:
         SitemapUrl(loc="https://example.com/older", lastmod="2026-12-11T12:00:00+00:00"),
         SitemapUrl(loc="https://example.com/no-lastmod"),
     ]
-    filter = SitemapFilter(date_range=TimeRange(start=PREVIOUS_RUN, end=THIS_RUN))
-    assert filter_sitemap_urls(sitemap_urls, filter) == [
+    sitemap_filter = SitemapFilter(date_range=TimeRange(start=PREVIOUS_RUN, end=THIS_RUN))
+    assert filter_sitemap_urls(sitemap_urls, sitemap_filter) == [
         "https://example.com/after",
         "https://example.com/date-only",
         "https://example.com/no-lastmod",

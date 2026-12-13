@@ -157,7 +157,7 @@ def _as_instant(timestamp: datetime) -> timedelta:
         timestamp (datetime): The aware timestamp to convert.
 
     Returns:
-        timedelta: The time since the Unix epoch, which is negative for timestamps before 1970.
+        timedelta: The time since the Unix epoch.
     """
 
     return timestamp - _UNIX_EPOCH

@@ -28,7 +28,7 @@ dependencies = [
     "lxml==6.2.1",
     "lxml-stubs==0.5.1",
     "requests==2.34.2",
-    "types-requests==2.33.0.20260518",
+    "types-requests==2.33.0.20261030",
 ]
 
 [project.urls]

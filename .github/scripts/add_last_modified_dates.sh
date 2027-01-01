@@ -12,6 +12,11 @@ set -euo pipefail
 git ls-files 'docs/*.md' | while read -r page; do
   sources=("$page")
 
+  # The tag index is rendered from the front matter of all pages:
+  if grep -q '<!-- material/tags -->' "$page"; then
+    sources+=('docs/*.md' ':!docs/README.md')
+  fi
+
   # API pages also change with the docstrings of their modules, e.g. "::: index_now.model.endpoint.SearchEngineEndpoint" is rendered from src/index_now/model/endpoint.py:
   while read -r identifier; do
     module="${identifier%.*}"

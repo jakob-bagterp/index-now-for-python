@@ -24,7 +24,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "colorist==1.8.15",
+    "colorist==1.9.0",
     "lxml==6.2.1",
     "lxml-stubs==0.5.1",
     "requests==2.34.2",

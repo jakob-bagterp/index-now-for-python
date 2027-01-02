@@ -114,8 +114,8 @@ markdown_extensions:
   - footnotes
   - tables
   - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+      emoji_index: !!python/name:zensical.extensions.emoji.twemoji
+      emoji_generator: !!python/name:zensical.extensions.emoji.to_svg
 
 extra:
   social:
@@ -155,6 +155,9 @@ extra:
       find what they're searching for. With your consent, you're helping us to
       make our documentation better.
 
+extra_javascript:
+  - assets/javascripts/search-analytics.js
+
 plugins:
   - search:
       lang: en
@@ -181,15 +184,8 @@ plugins:
       fallback_to_build_date: true
   - minify:
       minify_html: true
-      minify_js: true
-      minify_css: true
       htmlmin_opts:
           remove_comments: true
-      js_files:
-          - js/timeago_mkdocs_material.js
-      css_files:
-          - css/timeago.css
-          - assets/_mkdocstrings.css
   - redirects:
       redirect_maps:
         user-guide/how-to-submit/status-codes.md: user-guide/error-handling/status-codes.md
@@ -197,6 +193,7 @@ plugins:
 exclude_docs: |
   /requirements.txt
   /README.md
+  /assets/overrides/
 
 watch:
   - src

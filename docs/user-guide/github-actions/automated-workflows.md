@@ -138,7 +138,7 @@ on:
     types: [completed]
 ```
 
-If the source is *GitHub Actions*, the built-in workflow doesn't run. Instead, use the name of your own workflow that deploys the site:
+If the source is *GitHub Actions*, the built-in workflow doesn't run. Instead, use the name of your own workflow that deploys the site, and the branch it runs on:
 
 ```yaml linenums="3" title=".github/workflows/submit_sitemap_to_index_now.yml"
 on:

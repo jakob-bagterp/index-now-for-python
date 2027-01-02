@@ -127,7 +127,9 @@ There are several ways to trigger workflows in GitHub Actions. The most common o
 ### GitHub Pages
 For users of [GitHub Pages](https://pages.github.com), you can still use the automated [`index-now-submit-sitemap-urls-action`](https://github.com/marketplace/actions/index-now-submit-sitemap-urls-action) workflow. This will also work if you're using [MkDocs](https://www.mkdocs.org) to build your site with GitHub Pages, and it will probably work in many other cases as well.
 
-All you need to do is adjust the `on` condition and adapt the example below to your needs:
+All you need to do is adjust the `on` condition and adapt one of the examples below to your needs. Which one to use depends on the source in the settings of your repository under *Pages*.
+
+If the source is *Deploy from a branch*, e.g. `gh-pages`, use the built-in workflow from GitHub:
 
 ```yaml linenums="3" title=".github/workflows/submit_sitemap_to_index_now.yml"
 on:
@@ -136,8 +138,25 @@ on:
     types: [completed]
 ```
 
+If the source is *GitHub Actions*, the built-in workflow doesn't run. Instead, use the name of your own workflow that deploys the site:
+
+```yaml linenums="3" title=".github/workflows/submit_sitemap_to_index_now.yml"
+on:
+  workflow_run:
+    workflows: ["My Deployment Workflow"]
+    branches: [master]
+    types: [completed]
+```
+
 !!! info
-    The [`workflow_run`](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#workflow_run) event is used to trigger the workflow after the GitHub Pages build and deployment is completed. This ensures that the sitemap is submitted only after the latest changes are live.
+    The [`workflow_run`](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#workflow_run) event is used to trigger the workflow after the GitHub Pages build and deployment is completed. Note that it also runs if the deployment failed. To only submit the sitemap when the latest changes are live, add a condition to the job:
+
+    ```yaml linenums="8" title=".github/workflows/submit_sitemap_to_index_now.yml" hl_lines="3"
+    jobs:
+      submit-sitemap:
+        if: ${{ github.event.workflow_run.conclusion == 'success' }}
+        runs-on: ubuntu-latest
+    ```
 
 ## Custom GitHub Actions Workflow
 You can customise your workflow even more, although the starting point is the same: Put a YAML workflow file in the `.github/workflows` directory of your repository.

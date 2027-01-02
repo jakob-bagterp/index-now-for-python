@@ -40,7 +40,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "coverage==7.17.0",
+    "coverage==7.18.1",
     "mypy==2.4.1",
     "pre-commit==4.6.2",
     "pytest==9.2.0",
@@ -53,7 +53,7 @@ dev = [
     "tzdata==2025.3; sys_platform == 'win32'",  # Time zones for zoneinfo in tests, as Windows has no time zone database.
 ]
 docs = [
-    "mkdocstrings-python==2.0.9",
+    "mkdocstrings-python==2.0.12",
     "zensical==0.1.8",
 ]
 

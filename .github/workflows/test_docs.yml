@@ -43,3 +43,7 @@ jobs:
 
       - name: Test build documentation website with Zensical
         run: uv run zensical build --clean --strict
+
+      # The sitemap template depends on the internals of Zensical, so a new version could remove the dates without failing the build:
+      - name: Check that all pages in the sitemap have a last modified date
+        run: test "$(grep -c '<loc>' site/sitemap.xml)" -eq "$(grep -c '<lastmod>' site/sitemap.xml)"
